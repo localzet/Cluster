@@ -73,6 +73,7 @@ class Register extends Server
         parent::__construct($socketName, $socketContext);
 
         $this->secretKey ??= bin2hex(random_bytes(32));
+        $this->run();
     }
 
     /**
@@ -85,7 +86,6 @@ class Register extends Server
         $this->onClose = [$this, 'onClose'];
 
         $this->_startTime = time();
-        parent::run();
     }
 
     /**

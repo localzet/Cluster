@@ -185,6 +185,7 @@ class Business extends Server
         parent::__construct($socket_name, $context_option);
         $backrace                = debug_backtrace();
         $this->_autoloadRootPath = dirname($backrace[0]['file']);
+        $this->run();
     }
 
     /**
@@ -198,7 +199,6 @@ class Business extends Server
         $this->onServerStop   = array($this, 'onServerStop');
         $this->onServerStart   = array($this, 'onServerStart');
         $this->onServerReload  = array($this, 'onServerReload');
-        parent::run();
     }
 
     /**
@@ -228,6 +228,10 @@ class Business extends Server
 
         \localzet\Cluster\Lib\Gateway::setBusiness($this);
         \localzet\Cluster\Lib\Gateway::$secretKey = $this->secretKey;
+        Client::setBusiness($this);
+        Client::$secretKey = $this->secretKey;
+        Client::$registerAddress = $this->registerAddress;
+        Client::$persistentConnection = true;
         if ($this->_onServerStart) {
             call_user_func($this->_onServerStart, $this);
         }

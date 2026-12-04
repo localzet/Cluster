@@ -7,7 +7,7 @@ Gateway/Business Worker clustering for Localzet Server: gateways own client conn
 ## Compatibility
 
 - PHP 8.2 or later; Unix multi-process operation needs `pcntl` and `posix`.
-- Current release `v1.1.0` targets `localzet/server:^7.0` and adds an optional Server 7 Federation protocol adapter.
+- Current release `v1.1.1` targets `localzet/server:^7.0` and includes the Server 7 Federation protocol adapter plus Business-to-Gateway client delivery configuration.
 
 ## Install
 
@@ -47,7 +47,7 @@ composer lint
 composer test
 ```
 
-The regression suite uses local socket pairs to check discovery broadcasts, class compatibility, authentication rejection and secret redaction against Server 7. CI resolves dependencies independently on PHP 8.2–8.5. It does not establish multi-host failover or production capacity.
+The regression suite uses local socket pairs to check discovery broadcasts, class compatibility, authentication rejection and secret redaction against Server 7. The MultiConnect integration suite also starts Register, Gateway and Business as separate processes and verifies delivery through its Cluster adapter. CI resolves dependencies independently on PHP 8.2–8.5. It does not establish multi-host failover or production capacity.
 
 ### User object deserialization
 

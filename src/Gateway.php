@@ -268,6 +268,11 @@ class Gateway extends Server
     public function __construct(?string $socketName = null, array $socketContext = [], public ?string $secretKey = null)
     {
         parent::__construct($socketName, $socketContext);
+        $this->_onServerStart = $this->onServerStart;
+        $this->_onServerStop = $this->onServerStop;
+        $this->_onConnect = $this->onConnect;
+        $this->_onMessage = $this->onMessage;
+        $this->_onClose = $this->onClose;
 
         // Extract port from socket name (e.g., "websocket://0.0.0.0:7273" -> "7273")
         if ($socketName && strpos($socketName, ':') !== false) {
@@ -277,6 +282,7 @@ class Gateway extends Server
             $this->_gatewayPort = 0;
         }
         $this->router = [Gateway::class, 'routerBind'];
+        $this->run();
     }
 
     /**
@@ -284,6 +290,27 @@ class Gateway extends Server
      */
     public function run(): void
     {
+        $this->configureRuntime();
+    }
+
+    private function configureRuntime(): void
+    {
+        if ($this->onServerStart !== [$this, 'onServerStart']) {
+            $this->_onServerStart = $this->onServerStart;
+        }
+        if ($this->onServerStop !== [$this, 'onServerStop']) {
+            $this->_onServerStop = $this->onServerStop;
+        }
+        if ($this->onConnect !== [$this, 'onClientConnect']) {
+            $this->_onConnect = $this->onConnect;
+        }
+        if ($this->onMessage !== [$this, 'onClientMessage']) {
+            $this->_onMessage = $this->onMessage;
+        }
+        if ($this->onClose !== [$this, 'onClientClose']) {
+            $this->_onClose = $this->onClose;
+        }
+
         $this->onServerStart = array($this, 'onServerStart');
         $this->onServerStop = array($this, 'onServerStop');
 
@@ -295,8 +322,6 @@ class Gateway extends Server
             $this->registerAddress = [$this->registerAddress];
         }
         $this->_startTime = time();
-
-        parent::run();
     }
 
     /**
@@ -391,6 +416,7 @@ class Gateway extends Server
      */
     public function onServerStart()
     {
+        $this->run();
         $this->lanPort = $this->startPort + $this->id;
 
         if ($this->pingInterval > 0) {
